@@ -1,0 +1,54 @@
+# Stack completo en local o en un servidor propio:
+#   docker compose up -d --build                    # API + Qdrant
+#   docker compose --profile ollama up -d --build   # + Ollama para el jurado del Juez
+#   docker compose --profile telemetria up -d       # + Jaeger para ver trazas en http://localhost:16686
+services:
+  api:
+    build: .
+    image: aiequipo-api:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8000"
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
+    ports:
+      - "8000:8000"
+    volumes:
+      - modelos:/app/.cache          # caché del modelo de embeddings del puente
+    depends_on:
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_datos:/qdrant/storage
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_datos:/root/.ollama
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    profiles: ["telemetria"]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # interfaz web
+      - "4318:4318"     # OTLP/HTTP (OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318)
+
+volumes:
+  modelos:
+  qdrant_datos:
+  ollama_datos:

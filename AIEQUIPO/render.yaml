@@ -1,0 +1,34 @@
+# Blueprint de Render: https://render.com/docs/blueprint-spec
+# Render → New → Blueprint → elegir este repositorio. Construye el Dockerfile en cada push a main.
+services:
+  - type: web
+    name: aiequipo-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter          # free también funciona, pero se duerme tras 15 min sin uso
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /salud
+    envVars:
+      - key: AIEQUIPO_ENTORNO
+        value: produccion
+      - key: AIEQUIPO_API_KEY
+        generateValue: true     # Render crea una clave aleatoria; cópiela del panel
+      - key: MAX_ARCHIVO_MB
+        value: "20"
+      - key: OTEL_SERVICE_NAME
+        value: aiequipo-api
+      # Secretos: se piden en el panel al crear el Blueprint (sync: false = no van en el repo)
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: CORS_ORIGENES
+        sync: false

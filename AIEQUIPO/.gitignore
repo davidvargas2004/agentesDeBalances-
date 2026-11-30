@@ -1,0 +1,29 @@
+# Entornos y cachés
+.venv/
+venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Secretos — NUNCA subir
+.env
+.env.*
+!.env.example
+.mcp.json
+.claude/settings.local.json
+
+# Bases de datos y datos locales (información del equipo / financiera)
+historial.db
+*.db
+qdrant/base_datos/
+qdrant/puente_db/
+qdrant/servidor_datos/
+qdrant/diagnostico*.txt
+archivo/
+
+# Salidas generadas
+**/reportes/*_[0-9]*.md
+**/reportes/*_[0-9]*.xlsx
+**/veredictos/

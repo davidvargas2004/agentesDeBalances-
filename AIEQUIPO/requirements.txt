@@ -1,0 +1,15 @@
+# Ejecución
+langgraph>=1.0,<2
+pandas>=2.0,<3
+numpy>=1.24
+openpyxl>=3.1
+pypdf>=6.0,<8             # extracción real de texto en PDF para el guardián
+qdrant-client>=1.20,<2   # puente entre agentes
+fastembed>=0.9,<1        # mismo modelo que el conector qdrant
+
+# Desarrollo (pruebas y calidad de código)
+pytest>=8.0
+ruff>=0.6
+black>=24.0
+mypy>=1.10
+pandas-stubs>=2.0

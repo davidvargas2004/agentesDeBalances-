@@ -1,0 +1,63 @@
+# CI: calidad de código + pruebas + que la imagen Docker construya y responda.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-prod.txt
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-prod.txt httpx
+
+      - name: Ruff (lint)
+        run: ruff check api tests/test_api.py
+
+      - name: Pytest
+        env:
+          JUEZ_SIN_JURADO: "1"
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: pruebas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construir imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: aiequipo-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Prueba de humo (arranca y responde /salud)
+        run: |
+          docker run -d --name api -p 8000:8000 aiequipo-api:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/salud; then echo; echo "OK"; exit 0; fi
+            sleep 2
+          done
+          docker logs api
+          exit 1

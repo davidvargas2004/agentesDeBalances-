@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "torre-prueba",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": ["visor.py", "--puerto", "8765", "--sin-navegador"],
+      "port": 8765
+    }
+  ]
+}

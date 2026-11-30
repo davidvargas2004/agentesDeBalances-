@@ -1,0 +1,31 @@
+# Todo lo que NO entra a la imagen (el Dockerfile copia carpetas concretas, esto es una segunda barrera)
+.git
+.github
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.claude
+.mcp.json
+.env
+.env.*
+!.env.example
+
+# Datos y bases locales (pueden tener información sensible)
+historial.db
+*.db
+qdrant/
+datos_ejemplo/
+archivo/
+**/reportes/
+**/veredictos/
+puente/bandejas/
+puente/decisiones/
+scripts/
+tests/
+*.md
+!agentes/**/*.md
